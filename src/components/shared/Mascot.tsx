@@ -1,5 +1,5 @@
 import React from "react";
-import HandyMascot from "../icons/HandyMascot";
+import mascot from "@/assets/branding/handy-cloud-mascot.svg";
 
 interface MascotProps {
   /** Height in px. */
@@ -8,15 +8,21 @@ interface MascotProps {
   animation?: "wave" | "slap" | null;
 }
 
-// The design's 357×400 image box, kept so sizes and the wave's pivot match it.
-const BOX_ASPECT = 357 / 400;
+// The mascot SVG is tightly cropped around the character (679×736).
+const BOX_ASPECT = 679 / 736;
 
-/** Handy's mascot glove, optionally animated. */
+/** Handy Cloud's mascot, optionally animated. */
 export const Mascot: React.FC<MascotProps> = ({ size, animation = null }) => (
   <span
     style={{ width: size * BOX_ASPECT, height: size }}
     className={`relative block origin-[50%_90%] rotate-[-8deg] select-none ${animation === "wave" ? "animate-wave" : animation === "slap" ? "animate-slap" : ""}`}
   >
-    <HandyMascot className="absolute start-[12.6%] top-[7.25%] h-[85.25%] w-auto" />
+    <img
+      src={mascot}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className="absolute inset-0 h-full w-full select-none"
+    />
   </span>
 );
