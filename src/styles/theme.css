@@ -1,4 +1,4 @@
-/* Handy Colors: every color the app uses comes from here. Pick by job:
+/* Handy Cloud Colors: every color the app uses comes from here. Pick by job:
  * greys (ink-2, ink-3, line-strong, line, wash) for text, edges and fills;
  * logo-primary / background-ui for brand and primary actions; plum for keys
  * and picks (onboarding); moss / warning / error (+ -wash) for status.
@@ -12,14 +12,14 @@
   /* Palette source of truth. Each themed color is defined once as a
      light/dark pair; the active tokens below and the `data-theme` overrides
      in App.css reference these, so a hex value lives in exactly one place. */
-  --light-color-text: #0f0f0f;
-  --light-color-background: #fbfbfb;
-  --light-color-logo-primary: #faa2ca;
-  --light-color-logo-stroke: #382731;
+  --light-color-text: #102532;
+  --light-color-background: #f8fcff;
+  --light-color-logo-primary: #6fc5fa;
+  --light-color-logo-stroke: #173b52;
 
-  --dark-color-text: #fbfbfb;
-  --dark-color-background: #2c2b29;
-  --dark-color-logo-primary: #f28cbb;
+  --dark-color-text: #f4fbff;
+  --dark-color-background: #17232d;
+  --dark-color-logo-primary: #7fd0ff;
 
   /* Status colors. Each has a -wash tint below. */
   --light-color-warning: #d97706;
@@ -27,11 +27,11 @@
   --dark-color-warning: #fbbf24;
   --dark-color-error: #f87171;
 
-  /* Success. Pink already means "recording", so it gets its own hue. */
+  /* Success. Sky blue already means "recording", so it gets its own hue. */
   --light-color-moss: #2f7d5b;
   --dark-color-moss: #86c9a4;
 
-  /* Plum: the ink for keycaps and picked items. */
+  /* Plum: the deep navy ink for keycaps and picked items. */
   --light-color-plum: var(--light-color-logo-stroke);
   --dark-color-plum: var(--dark-color-text);
 
@@ -44,38 +44,38 @@
   );
 
   /* Demo's laptop: lid, base gradient and wallpaper. */
-  --light-color-demo-lid: #1f1e21;
-  --dark-color-demo-lid: #0f0e10;
-  --light-color-demo-alu-hi: #ececee;
-  --dark-color-demo-alu-hi: #5a585d;
-  --light-color-demo-alu-lo: #cdccd1;
-  --dark-color-demo-alu-lo: #3b3a3e;
+  --light-color-demo-lid: #15232c;
+  --dark-color-demo-lid: #0c141a;
+  --light-color-demo-alu-hi: #edf2f5;
+  --dark-color-demo-alu-hi: #566874;
+  --light-color-demo-alu-lo: #cdd8de;
+  --dark-color-demo-alu-lo: #34454f;
   --light-demo-wallpaper:
     radial-gradient(
       110% 80% at 90% 105%,
-      color-mix(in srgb, var(--light-color-logo-primary) 50%, #fbfbfb) 0%,
+      color-mix(in srgb, var(--light-color-logo-primary) 50%, #f8fcff) 0%,
       transparent 60%
     ),
     radial-gradient(
       90% 80% at 5% -5%,
-      color-mix(in srgb, #c7b9ef 55%, #fbfbfb) 0%,
+      color-mix(in srgb, #9ed8f7 55%, #f8fcff) 0%,
       transparent 62%
     ),
-    color-mix(in srgb, #e9e1f3 60%, #fbfbfb);
+    color-mix(in srgb, #dceffb 60%, #f8fcff);
   --dark-demo-wallpaper:
     radial-gradient(
       110% 80% at 90% 105%,
-      color-mix(in srgb, var(--dark-color-logo-primary) 26%, #1b1719) 0%,
+      color-mix(in srgb, var(--dark-color-logo-primary) 26%, #101b24) 0%,
       transparent 60%
     ),
     radial-gradient(
       90% 80% at 5% -5%,
-      color-mix(in srgb, #7c68c0 38%, #1b1719) 0%,
+      color-mix(in srgb, #3d7ea8 38%, #101b24) 0%,
       transparent 62%
     ),
-    #1f1a1e;
+    #13212b;
 
-  /* The wordmark. Dark mode outlines it in white to cut down on pinks. */
+  /* The wordmark. Dark mode outlines it in white for contrast on navy. */
   --light-color-wordmark: var(--light-color-logo-primary);
   --light-color-wordmark-stroke: var(--light-color-logo-stroke);
   --dark-color-wordmark: var(--dark-color-logo-primary);
@@ -127,7 +127,7 @@
   );
 
   /* Tokens that do not change between light and dark */
-  --color-background-ui: #da5893;
+  --color-background-ui: #1f7bad;
   --color-mid-gray: #808080;
 
   /* Active palette — defaults to light, follows the OS via the media query
@@ -196,7 +196,7 @@
  * Explicit theme override, driven by the `theme` setting via
  * `document.documentElement.dataset.theme`. When set, the higher-specificity
  * attribute selectors win over the `prefers-color-scheme` media query above,
- * so a user can keep Handy light or dark regardless of the OS setting.
+ * so a user can keep Handy Cloud light or dark regardless of the OS setting.
  * `system` (or no attribute) leaves the OS in charge.
  *
  * Lives here (not in App.css) so every window that imports the shared palette —
@@ -251,23 +251,23 @@
    `transparent` is the color at that alpha. */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
   :root {
-    --dark-color-demo-window: #343332;
+    --dark-color-demo-window: #202c35;
     --light-demo-wallpaper:
-      radial-gradient(110% 80% at 90% 105%, #fbcfe3 0%, transparent 60%),
-      radial-gradient(90% 80% at 5% -5%, #ded7f4 0%, transparent 62%), #f0ebf6;
+      radial-gradient(110% 80% at 90% 105%, #b4e1fd 0%, transparent 60%),
+      radial-gradient(90% 80% at 5% -5%, #c7e8fb 0%, transparent 62%), #e7f4fd;
     --dark-demo-wallpaper:
-      radial-gradient(110% 80% at 90% 105%, #533543 0%, transparent 60%),
-      radial-gradient(90% 80% at 5% -5%, #403658 0%, transparent 62%), #1f1a1e;
+      radial-gradient(110% 80% at 90% 105%, #2d4a5d 0%, transparent 60%),
+      radial-gradient(90% 80% at 5% -5%, #214156 0%, transparent 62%), #13212b;
     --light-demo-pill-shadow:
-      0 0 0 1px rgba(218, 88, 147, 0.16), 0 10px 26px -10px rgba(0, 0, 0, 0.35);
+      0 0 0 1px rgba(31, 123, 173, 0.16), 0 10px 26px -10px rgba(0, 0, 0, 0.35);
     --dark-demo-pill-shadow:
-      0 0 0 1px rgba(242, 140, 187, 0.2), 0 10px 26px -10px rgba(0, 0, 0, 0.6);
-    --light-color-moss-wash: #e3ece8;
-    --dark-color-moss-wash: #39413a;
-    --light-color-warning-wash: #f7ebde;
-    --dark-color-warning-wash: #494028;
-    --light-color-error-wash: #f7e1e1;
-    --dark-color-error-wash: #493533;
+      0 0 0 1px rgba(127, 208, 255, 0.2), 0 10px 26px -10px rgba(0, 0, 0, 0.6);
+    --light-color-moss-wash: #e0edeb;
+    --dark-color-moss-wash: #273a3e;
+    --light-color-warning-wash: #f4ece1;
+    --dark-color-warning-wash: #37392c;
+    --light-color-error-wash: #f5e2e5;
+    --dark-color-error-wash: #372e37;
 
     --color-line-strong: rgba(128, 128, 128, 0.8);
     --color-line: rgba(128, 128, 128, 0.2);
@@ -275,12 +275,12 @@
 
     /* These follow --color-text / --color-plum, so they need a light/dark
        pair and the same theme switching as the tokens above. */
-    --light-color-ink-2: rgba(15, 15, 15, 0.6);
-    --dark-color-ink-2: rgba(251, 251, 251, 0.6);
-    --light-color-plum-pick: rgba(56, 39, 49, 0.6);
-    --dark-color-plum-pick: rgba(251, 251, 251, 0.6);
-    --light-color-plum-faint: rgba(56, 39, 49, 0.22);
-    --dark-color-plum-faint: rgba(251, 251, 251, 0.22);
+    --light-color-ink-2: rgba(16, 37, 50, 0.6);
+    --dark-color-ink-2: rgba(244, 251, 255, 0.6);
+    --light-color-plum-pick: rgba(23, 59, 82, 0.6);
+    --dark-color-plum-pick: rgba(244, 251, 255, 0.6);
+    --light-color-plum-faint: rgba(23, 59, 82, 0.22);
+    --dark-color-plum-faint: rgba(244, 251, 255, 0.22);
 
     --color-ink-2: var(--light-color-ink-2);
     --color-plum-pick: var(--light-color-plum-pick);
