@@ -19,7 +19,8 @@
     "postProcessing": "후처리",
     "history": "히스토리",
     "debug": "디버그",
-    "about": "정보"
+    "about": "정보",
+    "cloud": "Cloud"
   },
   "onboarding": {
     "customModelDescription": "공식 지원되지 않음",
@@ -217,6 +218,11 @@
     "linux": {
       "tryIt": "작동하지 않나요? <guide>Linux 설정 가이드</guide>",
       "done": "다른 앱에서 작동하지 않나요? <guide>Linux 설정 가이드</guide>"
+    },
+    "provider": {
+      "title": "Connect a transcription service",
+      "subtitle": "Pick a provider and paste its API key. Handy Cloud sends your recordings there to become text.",
+      "hint": "You can change this at any time in Cloud settings."
     }
   },
   "modelTable": {
@@ -762,7 +768,8 @@
           "model": "모델",
           "demo": "데모",
           "try": "체험",
-          "done": "준비 완료"
+          "done": "준비 완료",
+          "provider": "Provider"
         }
       },
       "onboardingRun": {
@@ -900,6 +907,12 @@
           "details": "Handy는 빠르고 로컬 음성-텍스트 처리를 위해 ggml를 사용합니다. Georgi Gerganov와 기여자들의 놀라운 작업에 감사드립니다."
         }
       }
+    },
+    "cloud": {
+      "title": "Cloud transcription",
+      "description": "Choose a provider and paste its API key. Audio is transcribed in the cloud, with no local model.",
+      "connection": "Provider & credentials",
+      "privacyNote": "Your API key stays in Handy Cloud local settings. Recorded audio is sent only to the provider you selected."
     }
   },
   "footer": {
@@ -959,7 +972,8 @@
     "filePostProcessFailedTitle": "후처리 없이 받아씀",
     "filePostProcessFailed": "후처리가 완료되지 않아 받아쓰기 결과를 그대로 저장했습니다.",
     "fileTranscriptionFailedTitle": "파일 음성 인식 실패",
-    "transcriptionFailedTitle": "음성 인식 실패"
+    "transcriptionFailedTitle": "음성 인식 실패",
+    "cloudNotConfiguredTitle": "Cloud provider not configured"
   },
   "notices": {
     "errorOne": "오류 {{n}}개",
@@ -996,5 +1010,20 @@
     "learnMore": "해결 방법",
     "recorderBlocked": "지금은 단축키를 등록할 수 없습니다. macOS Secure Input이 키 이벤트를 차단하고 있습니다. Secure Input 경고를 먼저 해결하세요.",
     "dismiss": "닫기"
+  },
+  "cloud": {
+    "provider": "Provider",
+    "providerPlaceholder": "Choose a provider",
+    "apiKey": "API key",
+    "getApiKey": "Get {{provider}} API key",
+    "apiKeyPlaceholder": "Paste your API key",
+    "apiKeyNote": "Stored locally on this device. Only sent to the selected provider.",
+    "model": "Model",
+    "modelPlaceholder": "Choose or enter a model",
+    "baseUrl": "Endpoint URL",
+    "baseUrlPlaceholder": "https://example.com/v1",
+    "baseUrlNote": "OpenAI-compatible endpoint ending before /audio/transcriptions.",
+    "notConfigured": "Cloud not configured",
+    "configure": "Configure cloud transcription"
   }
 }

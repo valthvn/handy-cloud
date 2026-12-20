@@ -28,13 +28,6 @@ fn main() {
     #[cfg(target_os = "linux")]
     handy_app_lib::disable_gamescope_wsi_layer();
 
-    // Transcription worker: runs transcribe.cpp in isolation and never touches
-    // Tauri, the CLI, or single-instance handling. Checked after the env setup
-    // above so the worker inherits it (e.g. the Vulkan layer opt-out).
-    if handy_app_lib::engine_supervisor::is_worker_invocation() {
-        std::process::exit(handy_app_lib::engine_supervisor::run_worker());
-    }
-
     let cli_args = CliArgs::parse();
     handy_app_lib::run(cli_args)
 }

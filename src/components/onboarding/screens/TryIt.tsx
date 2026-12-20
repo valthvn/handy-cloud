@@ -20,7 +20,6 @@ import { useOnboardingStore } from "../onboardingStore";
 import { useTryEngine } from "../useTryEngine";
 import { MicrophoneDropdown } from "../../settings/MicrophoneSelector";
 import { useSettings } from "@/hooks/useSettings";
-import type { CatalogModel } from "@/lib/models/catalog";
 import "./tryit.css";
 
 type Mood = "point" | "listen" | "cheer" | "oops" | "ready" | "windup";
@@ -153,15 +152,13 @@ interface TryItProps {
   os: OSType;
   /** Open directly on All set. */
   finished: boolean;
-  model: CatalogModel | undefined;
-  /** The model is on disk. */
+  providerLabel: string;
+  /** The cloud provider is configured. */
   ready: boolean;
-  /** Download status, shown in All set's panel while in progress. */
-  download: React.ReactNode;
   /** A take was too slow: go pick a faster model. */
-  onChangeModel: () => void;
+  onChangeProvider: () => void;
   /** Edit from All set's panel, then return here. */
-  onEdit: (to: "welcome" | "model") => void;
+  onEdit: (to: "welcome" | "provider") => void;
   onBack: () => void;
   onArrive: () => void;
   onUnfinish: () => void;
@@ -173,10 +170,9 @@ export const TryIt: React.FC<TryItProps> = ({
   progress,
   os,
   finished,
-  model,
+  providerLabel,
   ready,
-  download,
-  onChangeModel,
+  onChangeProvider,
   onEdit,
   onBack,
   onArrive,
@@ -194,7 +190,7 @@ export const TryIt: React.FC<TryItProps> = ({
   useEffect(() => {
     if (silent) refreshAudioDevices();
   }, [silent, refreshAudioDevices]);
-  const name = model?.name ?? "";
+  const name = providerLabel;
 
   const seconds = (s: number) =>
     t("onboarding.try.seconds", {
@@ -700,14 +696,14 @@ export const TryIt: React.FC<TryItProps> = ({
               languages={languages}
               modelName={name}
               ready={ready}
-              download={download}
+              download={null}
               shortcut={e.shortcut}
               keysDown={e.keysDown}
               capture={e.capture}
               atLogin={atLogin}
               onAtLogin={(on) => set({ atLogin: on })}
               onChangeLanguages={() => onEdit("welcome")}
-              onChangeModel={() => onEdit("model")}
+              onChangeModel={() => onEdit("provider")}
               tailAt={tail}
             />
           )}
@@ -723,7 +719,9 @@ export const TryIt: React.FC<TryItProps> = ({
                 components={{
                   faster: (
                     <TextLink
-                      onClick={after ? () => onEdit("model") : onChangeModel}
+                      onClick={
+                        after ? () => onEdit("provider") : onChangeProvider
+                      }
                     />
                   ),
                 }}

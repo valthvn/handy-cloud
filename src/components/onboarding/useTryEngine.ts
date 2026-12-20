@@ -5,7 +5,6 @@ import { useSettings } from "@/hooks/useSettings";
 import { useShortcutCapture } from "@/hooks/useShortcutCapture";
 import type { OSType } from "@/lib/utils/keyboard";
 import { useOnboardingStore } from "./onboardingStore";
-import { isTooSlow } from "@/lib/models/catalog";
 
 type Mode = "hold" | "tap";
 type Phase = "idle" | "listening" | "typing";
@@ -191,9 +190,6 @@ export const useTryEngine = ({ os }: { os: OSType }) => {
         const before = useOnboardingStore.getState().lessons;
         const fresh = !before[way];
         if (fresh) setLessons({ [way]: true });
-        // Slow still counts; Try it suggests a faster model.
-        if (isTooSlow(payload.audio_seconds, payload.wait_seconds))
-          setSlowWait(payload.wait_seconds);
         if (!fresh) {
           setResult({ kind: "none" });
           return;

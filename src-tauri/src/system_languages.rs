@@ -73,11 +73,11 @@ fn read() -> Read {
 /// Up to [`MAX_GUESSED`] picker languages from `tags`, deduplicated, plus English.
 pub fn suggested_languages<'a>(tags: impl IntoIterator<Item = &'a str>) -> Vec<String> {
     let mut languages: Vec<String> = Vec::new();
-    for language in tags.into_iter().map(crate::catalog::language_identity) {
+    for language in tags.into_iter().map(crate::languages::language_identity) {
         if languages.len() == MAX_GUESSED {
             break;
         }
-        if crate::catalog::offers_language(&language) && !languages.contains(&language) {
+        if crate::languages::is_known_language(&language) && !languages.contains(&language) {
             languages.push(language);
         }
     }

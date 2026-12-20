@@ -1,8 +1,4 @@
-/**
- * Spoken languages from the model catalog. Codes are `languageIdentity`s,
- * one spelling per language (no/nb → nb), compared and saved as is.
- */
-import { catalog, languageIdentity } from "@handy-computer/models";
+/** Language metadata shared by the picker and the cloud settings UI. */
 
 /** `native` is the endonym, never translated. UI names: `languageName`. */
 export interface Language {
@@ -12,6 +8,128 @@ export interface Language {
 
 // Intl names "nb" Norwegian Bokmål; people say Norwegian.
 const NAME_CODES: Record<string, string> = { nb: "no" };
+
+const LANGUAGE_CODES = [
+  "af",
+  "am",
+  "ar",
+  "as",
+  "az",
+  "ba",
+  "be",
+  "bg",
+  "bn",
+  "bo",
+  "br",
+  "bs",
+  "ca",
+  "cs",
+  "cy",
+  "da",
+  "de",
+  "el",
+  "en",
+  "es",
+  "et",
+  "eu",
+  "fa",
+  "fi",
+  "fil",
+  "fo",
+  "fr",
+  "ga",
+  "gl",
+  "gu",
+  "ha",
+  "haw",
+  "he",
+  "hi",
+  "hr",
+  "ht",
+  "hu",
+  "hy",
+  "id",
+  "is",
+  "it",
+  "ja",
+  "jv",
+  "ka",
+  "kk",
+  "km",
+  "kn",
+  "ko",
+  "ky",
+  "la",
+  "lb",
+  "ln",
+  "lo",
+  "lt",
+  "lv",
+  "mg",
+  "mi",
+  "mk",
+  "ml",
+  "mn",
+  "mr",
+  "ms",
+  "mt",
+  "my",
+  "nb",
+  "ne",
+  "nl",
+  "nn",
+  "oc",
+  "pa",
+  "pl",
+  "ps",
+  "pt",
+  "ro",
+  "ru",
+  "sa",
+  "sd",
+  "si",
+  "sk",
+  "sl",
+  "sn",
+  "so",
+  "sq",
+  "sr",
+  "su",
+  "sv",
+  "sw",
+  "ta",
+  "te",
+  "tg",
+  "th",
+  "tk",
+  "tr",
+  "tt",
+  "uk",
+  "ur",
+  "uz",
+  "vi",
+  "yi",
+  "yo",
+  "yue",
+  "zh",
+] as const;
+
+/** Normalises locale tags and legacy aliases to a base language code. */
+export const languageIdentity = (code: string): string => {
+  const base = code.trim().replace(/_/g, "-").toLowerCase().split("-")[0];
+  return (
+    {
+      iw: "he",
+      in: "id",
+      ji: "yi",
+      jw: "jv",
+      mo: "ro",
+      tl: "fil",
+      no: "nb",
+      sh: "sr",
+    }[base] ?? base
+  );
+};
 
 /** A language's name in the UI language ("Chinese", "Chinesisch"). */
 export const languageName = (code: string, uiLanguage: string): string => {
@@ -44,32 +162,24 @@ const endonym = (code: string): string => {
     : name;
 };
 
-// How many of the catalog's speech models hear each language.
-const SUPPORT = new Map<string, number>();
-for (const model of catalog.models.filter((m) => m.role === "asr"))
-  for (const code of new Set(model.languages.map(languageIdentity)))
-    SUPPORT.set(code, (SUPPORT.get(code) ?? 0) + 1);
-
 const byEnglishName = (a: string, b: string) =>
   languageName(a, "en").localeCompare(languageName(b, "en"));
 
-/** Catalog languages, most supported first, then by English name. */
-export const LANGUAGES: Language[] = [...SUPPORT]
-  .sort(
-    ([a, aModels], [b, bModels]) => bModels - aModels || byEnglishName(a, b),
-  )
-  .map(([code]) => ({ code, native: endonym(code) }));
+/** Known speech languages, sorted by English name. */
+export const LANGUAGES: Language[] = [...LANGUAGE_CODES]
+  .sort(byEnglishName)
+  .map((code) => ({ code, native: endonym(code) }));
 
 const BY_CODE = new Map(LANGUAGES.map((l) => [l.code, l]));
 const RANK = new Map(LANGUAGES.map((l, i) => [l.code, i]));
 
-/** The language for any code a model or setting uses ("nb-NO", "jw"). */
+/** The language for any code a setting or provider uses ("nb-NO", "jw"). */
 export const getLanguage = (code: string): Language => {
   const identity = languageIdentity(code);
   return BY_CODE.get(identity) ?? { code: identity, native: endonym(identity) };
 };
 
-/** A model's languages, deduped, in catalog order; unknown codes go last. */
+/** A list of language codes, deduped, in picker order; unknown codes go last. */
 export const languagesOf = (codes: readonly string[]): Language[] =>
   [...new Set(codes.map(languageIdentity))]
     .sort(
@@ -79,7 +189,7 @@ export const languagesOf = (codes: readonly string[]): Language[] =>
     )
     .map(getLanguage);
 
-/** Whether a model's codes include this language, however it's spelled. */
+/** Whether a list includes this language, however it's spelled. */
 export const supportsLanguage = (
   codes: readonly string[],
   language: string,

@@ -19,7 +19,8 @@
     "postProcessing": "Naverwerking",
     "history": "Geschiedenis",
     "debug": "Probleemoplossing",
-    "about": "Over Handy"
+    "about": "Over Handy",
+    "cloud": "Cloud"
   },
   "onboarding": {
     "customModelDescription": "Niet officieel ondersteund",
@@ -217,6 +218,11 @@
     "linux": {
       "tryIt": "Werkt het niet? <guide>Linux-installatiegids</guide>",
       "done": "Werkt het niet in andere apps? <guide>Linux-installatiegids</guide>"
+    },
+    "provider": {
+      "title": "Connect a transcription service",
+      "subtitle": "Pick a provider and paste its API key. Handy Cloud sends your recordings there to become text.",
+      "hint": "You can change this at any time in Cloud settings."
     }
   },
   "modelTable": {
@@ -762,7 +768,8 @@
           "model": "Model",
           "demo": "Demo",
           "try": "Proberen",
-          "done": "Klaar"
+          "done": "Klaar",
+          "provider": "Provider"
         }
       },
       "onboardingRun": {
@@ -900,6 +907,12 @@
           "details": "Handy's lokale spraak-naar-tekst is gebouwd op transcribe.cpp en ggml. Met dank aan het geweldige werk van Georgi Gerganov en alle bijdragers."
         }
       }
+    },
+    "cloud": {
+      "title": "Cloud transcription",
+      "description": "Choose a provider and paste its API key. Audio is transcribed in the cloud, with no local model.",
+      "connection": "Provider & credentials",
+      "privacyNote": "Your API key stays in Handy Cloud local settings. Recorded audio is sent only to the provider you selected."
     }
   },
   "footer": {
@@ -959,7 +972,8 @@
     "filePostProcessFailedTitle": "Getranscribeerd zonder naverwerking",
     "filePostProcessFailed": "De naverwerking is niet voltooid, dus de transcriptie is ongewijzigd opgeslagen.",
     "fileTranscriptionFailedTitle": "Transcriptie van bestand mislukt",
-    "transcriptionFailedTitle": "Transcriptie mislukt"
+    "transcriptionFailedTitle": "Transcriptie mislukt",
+    "cloudNotConfiguredTitle": "Cloud provider not configured"
   },
   "notices": {
     "errorOne": "{{n}} fout",
@@ -996,5 +1010,20 @@
     "learnMore": "Hoe je dit oplost",
     "recorderBlocked": "Sneltoetsen kunnen nu niet worden opgenomen — Secure Input van macOS blokkeert toetsgebeurtenissen. Los eerst de Secure Input-waarschuwing op.",
     "dismiss": "Sluiten"
+  },
+  "cloud": {
+    "provider": "Provider",
+    "providerPlaceholder": "Choose a provider",
+    "apiKey": "API key",
+    "getApiKey": "Get {{provider}} API key",
+    "apiKeyPlaceholder": "Paste your API key",
+    "apiKeyNote": "Stored locally on this device. Only sent to the selected provider.",
+    "model": "Model",
+    "modelPlaceholder": "Choose or enter a model",
+    "baseUrl": "Endpoint URL",
+    "baseUrlPlaceholder": "https://example.com/v1",
+    "baseUrlNote": "OpenAI-compatible endpoint ending before /audio/transcriptions.",
+    "notConfigured": "Cloud not configured",
+    "configure": "Configure cloud transcription"
   }
 }

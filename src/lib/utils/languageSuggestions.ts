@@ -1,6 +1,5 @@
-import { languageIdentity } from "@handy-computer/models";
 import type { ChineseScript } from "@/bindings";
-import { LANGUAGES } from "@/lib/constants/languages";
+import { LANGUAGES, languageIdentity } from "@/lib/constants/languages";
 
 declare global {
   interface Window {

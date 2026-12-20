@@ -5,27 +5,20 @@ use anyhow::{anyhow, Result};
 use log::{error, info, warn};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use std::cell::Cell;
 use std::collections::VecDeque;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread;
-use std::time::Duration;
 use tauri::{AppHandle, Manager};
 use tauri_specta::Event;
 
 use crate::actions::process_transcription_output;
 use crate::audio_toolkit::{decode_audio_file, read_wav_samples, save_wav_file};
+use crate::managers::cloud_transcription::{CloudTranscriptionManager, Transcription};
 use crate::managers::history::{HistoryEntry, HistoryManager};
-use crate::managers::transcription::{
-    panic_payload_message, ChunkControl, Transcription, TranscriptionManager,
-};
 use crate::notices::{self, Notice, NoticeCode, NoticeSource};
-
-/// How often a waiting chunk checks whether dictation has finished.
-const DICTATION_POLL: Duration = Duration::from_millis(200);
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Type)]
 #[serde(tag = "state", rename_all = "snake_case")]
@@ -74,10 +67,6 @@ impl Jobs {
             || self.files.contains(&entry_id)
     }
 
-    fn is_idle(&self) -> bool {
-        self.running.is_none() && self.retries.is_empty() && self.files.is_empty()
-    }
-
     /// Drops the entry from the queues; whether it was in one.
     fn unqueue(&mut self, entry_id: i64) -> bool {
         let before = self.retries.len() + self.files.len();
@@ -123,7 +112,7 @@ impl TranscriptionJobManager {
             |payload| {
                 Err(anyhow!(
                     "Failed to read the file: {}",
-                    panic_payload_message(payload.as_ref())
+                    panic_message(payload.as_ref())
                 ))
             },
         )?;
@@ -179,7 +168,6 @@ impl TranscriptionJobManager {
             } else {
                 jobs.files.push_back(entry_id);
             }
-            self.sync_job_active(&jobs);
         }
         self.emit(entry_id, TranscriptionJobStatus::Queued);
         crate::tray::update_tray_menu(&self.app);
@@ -189,33 +177,20 @@ impl TranscriptionJobManager {
     /// Stops the entry's job: a queued one is dropped, a running one stops
     /// before its next chunk.
     pub fn cancel(&self, entry_id: i64) {
-        let (was_queued, idle) = {
+        let was_queued = {
             let mut jobs = self.lock();
             let was_queued = jobs.unqueue(entry_id);
             if let Some(running) = jobs.running.as_ref().filter(|r| r.entry_id == entry_id) {
                 running.cancelled.store(true, Ordering::Release);
             }
-            self.sync_job_active(&jobs);
-            (was_queued, jobs.is_idle())
+            was_queued
         };
         // A running job reports its own end from the job loop; a queued one
         // never reaches it, so it is reported here.
         if was_queued {
-            if idle && !crate::tray::dictation_in_progress(&self.app) {
-                self.app
-                    .state::<Arc<TranscriptionManager>>()
-                    .maybe_unload_immediately("background transcription");
-            }
             crate::tray::update_tray_menu(&self.app);
             self.emit(entry_id, TranscriptionJobStatus::Finished);
         }
-    }
-
-    /// Keeps the model held for as long as any job is queued or running.
-    fn sync_job_active(&self, jobs: &Jobs) {
-        self.app
-            .state::<Arc<TranscriptionManager>>()
-            .set_job_active(!jobs.is_idle());
     }
 
     fn emit(&self, entry_id: i64, status: TranscriptionJobStatus) {
@@ -248,25 +223,15 @@ impl TranscriptionJobManager {
             };
             self.emit(entry_id, TranscriptionJobStatus::Running { percent: 0 });
 
-            // A panic fails only this job; the rest of the loop still has to
-            // run, or the model would stay held and the queue stuck.
+            // A panic fails only this job; the rest of the loop still has to run.
             let result = catch_unwind(AssertUnwindSafe(|| self.run_job(entry_id, &cancelled)))
                 .unwrap_or_else(|payload| Err(crashed(payload.as_ref())));
 
-            let idle = {
+            {
                 let mut jobs = self.lock();
                 jobs.running = None;
-                self.sync_job_active(&jobs);
-                jobs.is_idle()
-            };
-            let tm = self.app.state::<Arc<TranscriptionManager>>();
-            if idle {
-                // A dictation under way unloads the model itself when it ends.
-                if !crate::tray::dictation_in_progress(&self.app) {
-                    tm.maybe_unload_immediately("background transcription");
-                }
-                crate::tray::update_tray_menu(&self.app);
             }
+            crate::tray::update_tray_menu(&self.app);
             let status = match result {
                 Err(e) if !cancelled.load(Ordering::Acquire) => {
                     warn!("Transcription of history entry {} failed: {}", entry_id, e);
@@ -300,7 +265,7 @@ impl TranscriptionJobManager {
 
     fn run_job(&self, entry_id: i64, cancelled: &AtomicBool) -> Result<JobEnd> {
         let hm = Arc::clone(&self.app.state::<Arc<HistoryManager>>());
-        let tm = Arc::clone(&self.app.state::<Arc<TranscriptionManager>>());
+        let cloud = Arc::clone(&self.app.state::<Arc<CloudTranscriptionManager>>());
         let entry = tauri::async_runtime::block_on(hm.get_entry_by_id(entry_id))?
             .ok_or_else(|| anyhow!("History entry {} not found", entry_id))?;
         let samples = read_wav_samples(hm.get_audio_file_path(&entry.file_name))
@@ -309,16 +274,8 @@ impl TranscriptionJobManager {
             return Err(anyhow!("Recording has no audio samples"));
         }
 
-        let control = Control {
-            manager: self,
-            entry_id: entry.id,
-            cancelled,
-            percent: Cell::new(0),
-        };
-        let Some(Transcription { text, language }) = tm.transcribe_in_chunks(samples, &control)?
-        else {
-            return Ok(JobEnd::Cancelled);
-        };
+        let Transcription { text, language } =
+            tauri::async_runtime::block_on(cloud.transcribe(samples))?;
         if text.is_empty() {
             return Err(anyhow!("Recording contains no speech"));
         }
@@ -365,42 +322,15 @@ fn remove_recording(path: &Path) {
 }
 
 fn crashed(payload: &(dyn std::any::Any + Send)) -> anyhow::Error {
-    anyhow!("Transcription crashed: {}", panic_payload_message(payload))
+    anyhow!("Transcription crashed: {}", panic_message(payload))
 }
 
-struct Control<'a> {
-    manager: &'a TranscriptionJobManager,
-    entry_id: i64,
-    cancelled: &'a AtomicBool,
-    /// The last percent reported; the job starts at 0.
-    percent: Cell<u8>,
-}
-
-impl ChunkControl for Control<'_> {
-    fn proceed(&self) -> bool {
-        // Dictation goes first: wait out a recording and its transcription.
-        // A chunk started while a stream is open would end that stream.
-        loop {
-            if self.cancelled.load(Ordering::Acquire) {
-                return false;
-            }
-            if !crate::tray::dictation_in_progress(&self.manager.app) {
-                return true;
-            }
-            thread::sleep(DICTATION_POLL);
-        }
-    }
-
-    fn progress(&self, done: usize, total: usize) {
-        // The chunk a cancel caught still finishes; don't report it as running.
-        if self.cancelled.load(Ordering::Acquire) {
-            return;
-        }
-        let percent = (done * 100 / total.max(1)).min(100) as u8;
-        if self.percent.replace(percent) == percent {
-            return;
-        }
-        self.manager
-            .emit(self.entry_id, TranscriptionJobStatus::Running { percent });
+fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
+    if let Some(message) = payload.downcast_ref::<&str>() {
+        (*message).to_string()
+    } else if let Some(message) = payload.downcast_ref::<String>() {
+        message.clone()
+    } else {
+        "unknown panic".to_string()
     }
 }

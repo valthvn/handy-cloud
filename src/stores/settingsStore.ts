@@ -6,10 +6,7 @@ import type {
   AudioDevice,
   PostProcessApiFormat,
   ChineseScript,
-  TranscribeAcceleratorSetting,
   ShortcutActivation,
-  VadBackend,
-  LanguageDetectionMode,
 } from "@/bindings";
 import { commands } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
@@ -65,6 +62,19 @@ interface SettingsStore {
   updatePostProcessModel: (providerId: string, model: string) => Promise<void>;
   fetchPostProcessModels: (providerId: string) => Promise<string[]>;
   setPostProcessModelOptions: (providerId: string, models: string[]) => void;
+  setCloudTranscriptionProvider: (providerId: string) => Promise<void>;
+  updateCloudTranscriptionApiKey: (
+    providerId: string,
+    apiKey: string,
+  ) => Promise<void>;
+  updateCloudTranscriptionModel: (
+    providerId: string,
+    model: string,
+  ) => Promise<void>;
+  updateCloudTranscriptionBaseUrl: (
+    providerId: string,
+    baseUrl: string,
+  ) => Promise<void>;
 
   // Internal state setters
   setSettings: (settings: Settings | null) => void;
@@ -187,36 +197,14 @@ const settingUpdaters: {
     }
   },
   overlay_style: (value) => commands.changeOverlayStyleSetting(value as string),
-  vad_enabled: (value) => commands.changeVadEnabledSetting(value as boolean),
-  long_form_chunking: (value) =>
-    commands.changeLongFormChunkingSetting(value as boolean),
-  vad_backend: async (value) => {
-    const result = await commands.changeVadBackendSetting(value as VadBackend);
-    if (result.status === "error") {
-      // Rejected switches (e.g. mid-recording) roll the dropdown back via the
-      // throw below; the notice tells the user why.
-      notify({ title: result.error });
-      throw new Error(result.error);
-    }
-  },
   filler_word_removal_enabled: (value) =>
     commands.changeFillerWordRemovalEnabledSetting(value as boolean),
   chinese_script: (value) =>
     commands.changeChineseScriptSetting(value as ChineseScript),
   show_tray_icon: (value) =>
     commands.changeShowTrayIconSetting(value as boolean),
-  transcribe_accelerator: (value) =>
-    commands.changeTranscribeAcceleratorSetting(
-      value as TranscribeAcceleratorSetting,
-    ),
-  transcribe_gpu_device: (value) =>
-    commands.changeTranscribeGpuDevice(value as string | null),
   extra_recording_buffer_ms: (value) =>
     commands.changeExtraRecordingBufferSetting(value as number),
-  language_detection: (value) =>
-    commands.changeLanguageDetectionSetting(value as LanguageDetectionMode),
-  language_detection_window_secs: (value) =>
-    commands.changeLanguageDetectionWindowSetting(value as number),
 };
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -651,6 +639,93 @@ export const useSettingsStore = create<SettingsStore>()(
           [providerId]: models,
         },
       })),
+
+    setCloudTranscriptionProvider: async (providerId) => {
+      const { settings, setUpdating, refreshSettings } = get();
+      const updateKey = "cloud_transcription_provider_id";
+      const previousId = settings?.cloud_transcription_provider_id ?? null;
+      setUpdating(updateKey, true);
+      if (settings) {
+        set((state) => ({
+          settings: state.settings
+            ? { ...state.settings, cloud_transcription_provider_id: providerId }
+            : null,
+        }));
+      }
+      try {
+        const result = await commands.setCloudTranscriptionProvider(providerId);
+        if (result.status === "error") throw new Error(result.error);
+        await refreshSettings();
+      } catch (error) {
+        console.error("Failed to set cloud transcription provider:", error);
+        if (previousId !== null) {
+          set((state) => ({
+            settings: state.settings
+              ? {
+                  ...state.settings,
+                  cloud_transcription_provider_id: previousId,
+                }
+              : null,
+          }));
+        }
+      } finally {
+        setUpdating(updateKey, false);
+      }
+    },
+
+    updateCloudTranscriptionApiKey: async (providerId, apiKey) => {
+      const { setUpdating, refreshSettings } = get();
+      const updateKey = `cloud_transcription_api_key:${providerId}`;
+      setUpdating(updateKey, true);
+      try {
+        const result = await commands.changeCloudTranscriptionApiKeySetting(
+          providerId,
+          apiKey.trim(),
+        );
+        if (result.status === "error") throw new Error(result.error);
+        await refreshSettings();
+      } catch (error) {
+        console.error("Failed to update cloud API key:", error);
+      } finally {
+        setUpdating(updateKey, false);
+      }
+    },
+
+    updateCloudTranscriptionModel: async (providerId, model) => {
+      const { setUpdating, refreshSettings } = get();
+      const updateKey = `cloud_transcription_model:${providerId}`;
+      setUpdating(updateKey, true);
+      try {
+        const result = await commands.changeCloudTranscriptionModelSetting(
+          providerId,
+          model.trim(),
+        );
+        if (result.status === "error") throw new Error(result.error);
+        await refreshSettings();
+      } catch (error) {
+        console.error("Failed to update cloud model:", error);
+      } finally {
+        setUpdating(updateKey, false);
+      }
+    },
+
+    updateCloudTranscriptionBaseUrl: async (providerId, baseUrl) => {
+      const { setUpdating, refreshSettings } = get();
+      const updateKey = `cloud_transcription_base_url:${providerId}`;
+      setUpdating(updateKey, true);
+      try {
+        const result = await commands.changeCloudTranscriptionBaseUrlSetting(
+          providerId,
+          baseUrl.trim(),
+        );
+        if (result.status === "error") throw new Error(result.error);
+        await refreshSettings();
+      } catch (error) {
+        console.error("Failed to update cloud endpoint:", error);
+      } finally {
+        setUpdating(updateKey, false);
+      }
+    },
 
     // Load default settings from Rust
     loadDefaultSettings: async () => {

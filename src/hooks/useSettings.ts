@@ -50,6 +50,19 @@ interface UseSettingsReturn {
   ) => Promise<void>;
   updatePostProcessModel: (providerId: string, model: string) => Promise<void>;
   fetchPostProcessModels: (providerId: string) => Promise<string[]>;
+  setCloudTranscriptionProvider: (providerId: string) => Promise<void>;
+  updateCloudTranscriptionApiKey: (
+    providerId: string,
+    apiKey: string,
+  ) => Promise<void>;
+  updateCloudTranscriptionModel: (
+    providerId: string,
+    model: string,
+  ) => Promise<void>;
+  updateCloudTranscriptionBaseUrl: (
+    providerId: string,
+    baseUrl: string,
+  ) => Promise<void>;
 }
 
 export const useSettings = (): UseSettingsReturn => {
@@ -85,5 +98,9 @@ export const useSettings = (): UseSettingsReturn => {
     updatePostProcessApiKey: store.updatePostProcessApiKey,
     updatePostProcessModel: store.updatePostProcessModel,
     fetchPostProcessModels: store.fetchPostProcessModels,
+    setCloudTranscriptionProvider: store.setCloudTranscriptionProvider,
+    updateCloudTranscriptionApiKey: store.updateCloudTranscriptionApiKey,
+    updateCloudTranscriptionModel: store.updateCloudTranscriptionModel,
+    updateCloudTranscriptionBaseUrl: store.updateCloudTranscriptionBaseUrl,
   };
 };

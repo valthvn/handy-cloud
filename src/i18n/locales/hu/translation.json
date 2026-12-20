@@ -19,7 +19,8 @@
     "postProcessing": "Utófeldolgozás",
     "history": "Előzmények",
     "debug": "Hibakeresés",
-    "about": "Névjegy"
+    "about": "Névjegy",
+    "cloud": "Cloud"
   },
   "onboarding": {
     "customModelDescription": "Hivatalosan nem támogatott",
@@ -217,6 +218,11 @@
     "linux": {
       "tryIt": "Nem működik? <guide>Linux beállítási útmutató</guide>",
       "done": "Más alkalmazásokban nem működik? <guide>Linux beállítási útmutató</guide>"
+    },
+    "provider": {
+      "title": "Connect a transcription service",
+      "subtitle": "Pick a provider and paste its API key. Handy Cloud sends your recordings there to become text.",
+      "hint": "You can change this at any time in Cloud settings."
     }
   },
   "modelTable": {
@@ -762,7 +768,8 @@
           "model": "Modell",
           "demo": "Bemutató",
           "try": "Próbáld ki",
-          "done": "Minden kész"
+          "done": "Minden kész",
+          "provider": "Provider"
         }
       },
       "onboardingRun": {
@@ -900,6 +907,12 @@
           "details": "A Handy helyi beszédfelismerése a transcribe.cpp-re és a ggml-re épül. Köszönet Georgi Gerganov és a közreműködők csodálatos munkájáért."
         }
       }
+    },
+    "cloud": {
+      "title": "Cloud transcription",
+      "description": "Choose a provider and paste its API key. Audio is transcribed in the cloud, with no local model.",
+      "connection": "Provider & credentials",
+      "privacyNote": "Your API key stays in Handy Cloud local settings. Recorded audio is sent only to the provider you selected."
     }
   },
   "footer": {
@@ -959,7 +972,8 @@
     "filePostProcessFailedTitle": "Átírva utófeldolgozás nélkül",
     "filePostProcessFailed": "Az utófeldolgozás nem fejeződött be, ezért az eredeti átirat lett mentve.",
     "fileTranscriptionFailedTitle": "A fájl átírása sikertelen",
-    "transcriptionFailedTitle": "Az átírás sikertelen"
+    "transcriptionFailedTitle": "Az átírás sikertelen",
+    "cloudNotConfiguredTitle": "Cloud provider not configured"
   },
   "notices": {
     "errorOne": "{{n}} hiba",
@@ -996,5 +1010,20 @@
     "learnMore": "Megoldás",
     "recorderBlocked": "Most nem lehet billentyűparancsot rögzíteni: a macOS Biztonságos bevitele blokkolja a billentyűeseményeket. Előbb szüntesd meg a Biztonságos bevitel okozta problémát.",
     "dismiss": "Elrejtés"
+  },
+  "cloud": {
+    "provider": "Provider",
+    "providerPlaceholder": "Choose a provider",
+    "apiKey": "API key",
+    "getApiKey": "Get {{provider}} API key",
+    "apiKeyPlaceholder": "Paste your API key",
+    "apiKeyNote": "Stored locally on this device. Only sent to the selected provider.",
+    "model": "Model",
+    "modelPlaceholder": "Choose or enter a model",
+    "baseUrl": "Endpoint URL",
+    "baseUrlPlaceholder": "https://example.com/v1",
+    "baseUrlNote": "OpenAI-compatible endpoint ending before /audio/transcriptions.",
+    "notConfigured": "Cloud not configured",
+    "configure": "Configure cloud transcription"
   }
 }

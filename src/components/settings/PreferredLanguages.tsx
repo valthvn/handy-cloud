@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { SettingContainer } from "../ui/SettingContainer";
 import { LanguageChip, useLanguagePicker } from "../shared/LanguagePicker";
 import { suggestedLanguages } from "@/lib/utils/languageSuggestions";
-import { isWeakLanguage } from "@/lib/models/catalog";
 import { useSettings } from "../../hooks/useSettings";
 import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { cjkSubsetFont } from "@/lib/utils/cjkFont";
@@ -271,8 +270,6 @@ export const PreferredLanguages: React.FC<PreferredLanguagesProps> = ({
   const moreClasses =
     "inline-flex h-[26px] shrink-0 items-center rounded-md px-2 text-xs font-medium tabular-nums";
 
-  const weak = languages.filter(isWeakLanguage);
-
   return (
     <div>
       <SettingContainer
@@ -355,14 +352,6 @@ export const PreferredLanguages: React.FC<PreferredLanguagesProps> = ({
           )}
         </div>
       </SettingContainer>
-
-      {weak.length > 0 && (
-        <p className="-mt-1 mb-0 px-4 pb-2 text-end text-xs text-ink-3">
-          {t("settings.general.preferredLanguages.weak", {
-            languages: languageList(weak, ui),
-          })}
-        </p>
-      )}
     </div>
   );
 };

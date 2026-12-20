@@ -9,7 +9,7 @@ import {
 export type OnboardingStep =
   | "welcome"
   | "permissions"
-  | "model"
+  | "provider"
   | "demo"
   | "try"
   | "done";
@@ -17,7 +17,7 @@ export type OnboardingStep =
 export const STEP_ORDER: OnboardingStep[] = [
   "welcome",
   "permissions",
-  "model",
+  "provider",
   "demo",
   "try",
   "done",
@@ -29,12 +29,6 @@ interface Persisted {
   /** Spoken languages (codes), in the order they were picked. */
   languages: string[];
   script: ChineseScriptChoice;
-  /** The selected model (catalog id); null means the recommendation. */
-  modelId: string | null;
-  /** A model picked from the full list: it stays on Model as a fourth row. */
-  extraModelId: string | null;
-  /** The model being downloaded, or already on disk (catalog id). */
-  downloadId: string | null;
   /** Back after the Accessibility relaunch: Permissions says so. */
   welcomeBack: boolean;
   /** Which ways of using the shortcut they've done for real (Try it). */
@@ -48,10 +42,8 @@ interface Persisted {
 interface OnboardingState extends Persisted {
   /** Debug preview: no permission prompts, downloads or setting writes. */
   preview: boolean;
-  /** The download of `downloadId` stopped (failed, or cut off by a quit). */
-  downloadFailed: boolean;
 
-  set: (patch: Partial<Persisted & { downloadFailed: boolean }>) => void;
+  set: (patch: Partial<Persisted>) => void;
   setLessons: (patch: Partial<{ hold: boolean; tap: boolean }>) => void;
   /** Start over (a new person, or a preview). */
   reset: (preview: boolean) => void;
@@ -63,9 +55,6 @@ const fresh = (): Persisted => ({
   step: "welcome",
   languages: suggestedLanguages(),
   script: suggestedScript(),
-  modelId: null,
-  extraModelId: null,
-  downloadId: null,
   welcomeBack: false,
   lessons: { hold: false, tap: false },
   returnTo: null,
@@ -89,15 +78,11 @@ const load = (): Persisted => {
       ok: (v: unknown) => boolean,
     ): Persisted[K] =>
       ok(fields[key]) ? (fields[key] as Persisted[K]) : base[key];
-    const isId = (v: unknown) => v === null || typeof v === "string";
     const isBool = (v: unknown) => typeof v === "boolean";
     return {
       step: pick("step", (v) => STEP_ORDER.includes(v as OnboardingStep)),
       languages: pick("languages", isStringList),
       script: pick("script", (v) => CHINESE_SCRIPTS.some((c) => c.id === v)),
-      modelId: pick("modelId", isId),
-      extraModelId: pick("extraModelId", isId),
-      downloadId: pick("downloadId", isId),
       welcomeBack: pick("welcomeBack", isBool),
       returnTo: pick(
         "returnTo",
@@ -124,9 +109,6 @@ const save = (state: OnboardingState) => {
     step: state.step,
     languages: state.languages,
     script: state.script,
-    modelId: state.modelId,
-    extraModelId: state.extraModelId,
-    downloadId: state.downloadId,
     welcomeBack: state.welcomeBack,
     lessons: state.lessons,
     returnTo: state.returnTo,
@@ -152,7 +134,6 @@ export const clearOnboardingProgress = () => {
 export const useOnboardingStore = create<OnboardingState>()((set, get) => ({
   ...load(),
   preview: false,
-  downloadFailed: false,
 
   set: (patch) => {
     set(patch);
@@ -163,6 +144,6 @@ export const useOnboardingStore = create<OnboardingState>()((set, get) => ({
     save(get());
   },
   reset: (preview) => {
-    set({ ...(preview ? fresh() : load()), preview, downloadFailed: false });
+    set({ ...(preview ? fresh() : load()), preview });
   },
 }));

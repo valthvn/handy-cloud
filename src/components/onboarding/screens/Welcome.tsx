@@ -13,8 +13,6 @@ import { OnboardingShell, ScreenHeader } from "../OnboardingShell";
 import { AppLanguageMenu } from "../AppLanguageMenu";
 import { useOnboardingStore } from "../onboardingStore";
 import { CHINESE_SCRIPTS, isChinese } from "@/lib/utils/languageSuggestions";
-import { CURATED_ASR, isWeakLanguage } from "@/lib/models/catalog";
-import { modelMatchesLanguage } from "@handy-computer/models";
 import { getSupportedLanguage } from "@/i18n";
 import { languageList } from "@/lib/constants/languages";
 import { useSettings } from "@/hooks/useSettings";
@@ -31,19 +29,10 @@ interface WelcomeProps {
 export const Welcome: React.FC<WelcomeProps> = ({ progress, onContinue }) => {
   const { t, i18n } = useTranslation();
   const { updateSetting } = useSettings();
-  const { languages, script, modelId, preview, set } = useOnboardingStore();
+  const { languages, script, preview, set } = useOnboardingStore();
   const picker = useLanguagePicker({
     languages,
-    onChange: (next) => {
-      // A model picked for other languages no longer counts as the pick.
-      const picked = CURATED_ASR.find((m) => m.id === modelId);
-      const stillFits =
-        !picked || next.every((l) => modelMatchesLanguage(picked, l));
-      set({
-        languages: next,
-        ...(stillFits ? {} : { modelId: null }),
-      });
-    },
+    onChange: (next) => set({ languages: next }),
   });
   const [wave] = useState(() => !waved);
   useEffect(() => {
@@ -57,16 +46,8 @@ export const Welcome: React.FC<WelcomeProps> = ({ progress, onContinue }) => {
 
   const ui = i18n.language;
   const chinese = languages.filter(isChinese);
-  const weak = languages.filter(isWeakLanguage);
 
-  const hint = !languages.length
-    ? t("onboarding.welcome.hint.pickOne")
-    : weak.length
-      ? t("onboarding.welcome.hint.weak", {
-          count: weak.length,
-          languages: languageList(weak, ui),
-        })
-      : "";
+  const hint = !languages.length ? t("onboarding.welcome.hint.pickOne") : "";
 
   // What the menus are in right now (a preview never writes the setting).
   const uiLanguage = getSupportedLanguage(ui) || "en";
@@ -80,7 +61,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ progress, onContinue }) => {
       progress={progress}
       pill={<AppLanguageMenu value={uiLanguage} onChange={changeUiLanguage} />}
       hint={hint}
-      hintTone={weak.length ? "warning" : "quiet"}
+      hintTone="quiet"
       primary={
         <Button
           variant="primary"
